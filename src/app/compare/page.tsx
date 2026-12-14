@@ -10,6 +10,7 @@ import {
   resolveListingGallery,
 } from "@/lib/api/listings";
 import type { Listing } from "@/lib/api/types";
+import PageBackLink from "@/components/PageBackLink";
 
 function CompareContent() {
   const searchParams = useSearchParams();
@@ -87,12 +88,7 @@ function CompareContent() {
               ))}
             </div>
 
-            <Link
-              href="/Properties"
-              className="text-xs uppercase tracking-[0.18em] text-[#A58D70] underline underline-offset-4"
-            >
-              ← Back to Properties
-            </Link>
+            <PageBackLink href="/Properties" label="Back to Properties" />
           </div>
         </div>
 

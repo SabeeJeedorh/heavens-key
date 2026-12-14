@@ -15,6 +15,7 @@ import {
 import { applyForRental, placeOrder } from "@/lib/api/portal";
 import type { Listing } from "@/lib/api/types";
 import { openClientPortal, readSession } from "@/lib/account";
+import PageBackLink from "@/components/PageBackLink";
 
 export default function PropertyDetailClient({ slug }: { slug: string }) {
   const [listing, setListing] = useState<Listing | null>(null);
@@ -187,12 +188,7 @@ export default function PropertyDetailClient({ slug }: { slug: string }) {
       {/* TOP BAR */}
       <div className="border-b border-[#E7E6E2] bg-white px-6 py-5 md:px-12 lg:px-20">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4">
-          <Link
-            href="/Properties"
-            className="text-xs uppercase tracking-[0.2em] text-[#858581] transition hover:text-[#353A3D]"
-          >
-            ← Back to Properties
-          </Link>
+          <PageBackLink href="/Properties" label="Back to Properties" />
 
           <div className="flex items-center gap-2 border border-[#E7E6E2] bg-[#FAF9F6] p-1">
             {(["NGN", "USD"] as const).map((item) => (

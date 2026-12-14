@@ -136,36 +136,15 @@ function PropertyCard({
   );
 }
 
-const categories = [
-  {
-    name: "Apartments",
-    description: "Modern living, thoughtfully designed.",
-    image:
-      "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?w=900",
-    href: "/Properties?type=apartment",
-  },
-  {
-    name: "Detached Houses",
-    description: "Find a place to call home.",
-    image:
-      "https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?w=900",
-    href: "/Properties?type=detached",
-  },
-  {
-    name: "Commercial",
-    description: "Spaces for your next big move.",
-    image:
-      "https://images.unsplash.com/photo-1497366754035-f200968a6e72?w=900",
-    href: "/Properties?type=office",
-  },
-  {
-    name: "Land",
-    description: "Invest in possibilities.",
-    image:
-      "https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=900",
-    href: "/Properties?type=land",
-  },
-];
+const CATEGORY_TAGLINES: Record<string, string> = {
+  apartment: "Modern living, thoughtfully designed.",
+  detached: "Find a place to call home.",
+  office: "Spaces for your next big move.",
+  land: "Invest in possibilities.",
+};
+
+const CATEGORY_IMAGE_FALLBACK =
+  "https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=900";
 
 function CurrencySwitch({
   currency,
@@ -253,6 +232,46 @@ export default function Home() {
     () => properties.filter((property) => resolveListingVideoUrl(property) !== null),
     [properties],
   );
+
+  const spaceCategories = useMemo(() => {
+    const coverBySlug = new Map<string, string>();
+    const countBySlug = new Map<string, number>();
+
+    for (const property of properties) {
+      const slug = property.property_type;
+      if (!slug) continue;
+      countBySlug.set(slug, (countBySlug.get(slug) ?? 0) + 1);
+      if (!coverBySlug.has(slug)) {
+        const cover = resolveListingCover(property);
+        if (cover) coverBySlug.set(slug, cover);
+      }
+    }
+
+    const types =
+      landing?.property_types?.length
+        ? landing.property_types
+        : [...countBySlug.keys()].map((slug) => {
+            const listing = properties.find((item) => item.property_type === slug);
+            return {
+              slug,
+              name: listing?.property_type_label ?? slug,
+            };
+          });
+
+    return types.map(({ slug, name }) => {
+      const count = countBySlug.get(slug) ?? 0;
+      const countLabel =
+        count > 0
+          ? `${count} ${count === 1 ? "listing" : "listings"} on JIDO`
+          : "Explore available spaces";
+      return {
+        name,
+        description: CATEGORY_TAGLINES[slug] ?? countLabel,
+        image: coverBySlug.get(slug) ?? CATEGORY_IMAGE_FALLBACK,
+        href: `/Properties?type=${encodeURIComponent(slug)}`,
+      };
+    });
+  }, [landing?.property_types, properties]);
 
   function executeSearch(nextQuery: SearchFilters) {
     setSearchQuery(nextQuery);
@@ -804,31 +823,44 @@ export default function Home() {
         </div>
 
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {categories.map((category) => (
-            <Link
-              href={category.href}
-              key={category.name}
-              className="category-card group relative h-[330px] overflow-hidden rounded-2xl"
-            >
-              <img
-                src={category.image}
-                alt={category.name}
-                className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-110"
+          {!landing && spaceCategories.length === 0 ? (
+            Array.from({ length: 4 }).map((_, index) => (
+              <div
+                key={index}
+                className="h-[330px] animate-pulse rounded-2xl bg-[#E7E6E2]"
               />
+            ))
+          ) : spaceCategories.length === 0 ? (
+            <p className="col-span-full text-center text-sm text-[#858581]">
+              Property categories will appear here once listings are published.
+            </p>
+          ) : (
+            spaceCategories.map((category) => (
+              <Link
+                href={category.href}
+                key={category.href}
+                className="category-card group relative h-[330px] overflow-hidden rounded-2xl"
+              >
+                <img
+                  src={category.image}
+                  alt={category.name}
+                  className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-110"
+                />
 
-              <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent" />
 
-              <div className="absolute bottom-0 p-7 text-white">
-                <h3 className="font-serif text-3xl">{category.name}</h3>
-                <p className="mt-2 text-xs text-white/80">
-                  {category.description}
-                </p>
-                <span className="mt-5 inline-block text-sm transition group-hover:translate-x-2">
-                  Explore →
-                </span>
-              </div>
-            </Link>
-          ))}
+                <div className="absolute bottom-0 p-7 text-white">
+                  <h3 className="font-serif text-3xl">{category.name}</h3>
+                  <p className="mt-2 text-xs text-white/80">
+                    {category.description}
+                  </p>
+                  <span className="mt-5 inline-block text-sm transition group-hover:translate-x-2">
+                    Explore →
+                  </span>
+                </div>
+              </Link>
+            ))
+          )}
         </div>
       </section>
 

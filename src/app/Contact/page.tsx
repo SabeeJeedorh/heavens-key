@@ -1,3 +1,4 @@
+import PageBackLink from "@/components/PageBackLink";
 
 const contactOptions = [
     {
@@ -26,9 +27,15 @@ const contactOptions = [
   export default function ContactPage() {
     return (
       <main className="min-h-screen bg-[#FAF9F6] text-[#353A3D]">
+
+        <div className="px-6 md:px-12 lg:px-20 pt-8">
+          <div className="max-w-7xl mx-auto">
+            <PageBackLink href="/" label="Back to Home" />
+          </div>
+        </div>
   
         {/* HERO */}
-        <section className="px-6 md:px-12 lg:px-20 pt-16 md:pt-24 pb-16">
+        <section className="px-6 md:px-12 lg:px-20 pt-10 md:pt-16 pb-16">
           <div className="max-w-7xl mx-auto">
   
             <p className="text-[#A58D70] uppercase tracking-[0.3em] text-xs mb-6">

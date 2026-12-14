@@ -28,6 +28,7 @@ import type {
   Wallet,
   WalletTransaction,
 } from "@/lib/api/types";
+import PageBackLink from "@/components/PageBackLink";
 
 type Tab = "wallet" | "leases" | "orders" | "applications" | "notifications";
 
@@ -208,7 +209,8 @@ export default function DashboardPage() {
     <main className="min-h-screen bg-[#FAF9F6] pb-24 text-[#353A3D]">
       <header className="border-b border-[#E7E6E2] bg-white px-6 py-5 md:px-12 lg:px-20">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-6">
+          <div className="flex flex-wrap items-center gap-6">
+            <PageBackLink href="/" label="Back to Home" />
             <Link href="/" className="font-serif text-2xl tracking-wide text-[#353A3D]">
               JIDO
             </Link>

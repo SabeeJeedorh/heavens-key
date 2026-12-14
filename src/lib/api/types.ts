@@ -147,6 +147,7 @@ export type LandingData = {
   };
   featured_properties: Listing[];
   cities: string[];
+  property_types?: { slug: string; name: string }[];
   contact: {
     email: string;
     phone: string;

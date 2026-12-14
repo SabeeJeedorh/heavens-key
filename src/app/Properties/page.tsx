@@ -15,6 +15,7 @@ import {
   resolveListingVideoUrl,
 } from "@/lib/api/listings";
 import type { Listing, ListingFilters } from "@/lib/api/types";
+import PageBackLink from "@/components/PageBackLink";
 
 type Currency = "NGN" | "USD";
 type PropertyStatus = "For Sale" | "For Rent";
@@ -142,6 +143,14 @@ export default function PropertiesPage() {
         if (landing.cities?.length) {
           setCities((current) =>
             [...new Set([...current, ...landing.cities.filter(Boolean)])].sort()
+          );
+        }
+        if (landing.property_types?.length) {
+          setPropertyTypes(
+            landing.property_types.map((type) => ({
+              slug: type.slug,
+              label: type.name,
+            }))
           );
         }
       })
@@ -325,10 +334,20 @@ export default function PropertiesPage() {
   };
 
   return (
-    <main className="min-h-screen bg-[#FAF9F6] text-[#353A3D]">
+    <main
+      className={`min-h-screen bg-[#FAF9F6] text-[#353A3D] ${
+        comparison.length > 0 ? "pb-36 sm:pb-28" : ""
+      }`}
+    >
+
+      <div className="border-b border-[#E7E6E2] bg-white px-6 py-5 md:px-12 lg:px-20">
+        <div className="mx-auto max-w-7xl">
+          <PageBackLink href="/" label="Back to Home" />
+        </div>
+      </div>
 
       {/* PAGE HERO */}
-      <section className="px-6 md:px-12 lg:px-20 pt-16 md:pt-24 pb-12">
+      <section className="px-6 md:px-12 lg:px-20 pt-12 md:pt-16 pb-12">
         <div className="max-w-7xl mx-auto">
 
           <p className="text-[#A58D70] text-xs uppercase tracking-[0.3em] mb-6">
@@ -354,7 +373,7 @@ export default function PropertiesPage() {
 
             <a
               href="#recent-favorites"
-              className="inline-flex items-center gap-3 border border-[#A58D70] bg-white px-5 py-3 text-sm text-[#353A3D]"
+              className="inline-flex w-full items-center justify-center gap-3 border border-[#A58D70] bg-white px-5 py-3.5 text-sm text-[#353A3D] touch-manipulation sm:w-auto sm:justify-start"
             >
               <span className="text-lg leading-none text-[#A58D70]">♥</span>
               {recentFavorites.length === 0
@@ -391,7 +410,7 @@ export default function PropertiesPage() {
               {recentFavorites.map((property, index) => (
                 <article
                   key={property.id}
-                  className="flex gap-4 border border-[#A58D70]/40 bg-[#FAF9F6] p-3"
+                  className="flex min-w-0 gap-3 border border-[#A58D70]/40 bg-[#FAF9F6] p-3 sm:gap-4"
                 >
                   {property.image ? (
                     <img
@@ -404,11 +423,11 @@ export default function PropertiesPage() {
                       No image
                     </div>
                   )}
-                  <div className="min-w-0">
+                  <div className="min-w-0 flex-1">
                     <p className="text-[10px] uppercase tracking-[0.18em] text-[#A58D70]">
                       {index === 0 ? "Just added" : "Favorite"} · {property.type}
                     </p>
-                    <h3 className="mt-2 truncate font-serif text-lg">
+                    <h3 className="mt-2 line-clamp-2 font-serif text-lg leading-snug sm:truncate sm:line-clamp-none">
                       {property.title}
                     </h3>
                     <p className="mt-1 truncate text-xs text-[#858581]">
@@ -698,7 +717,7 @@ export default function PropertiesPage() {
                       );
                     })()}
 
-                    <div className="absolute top-4 left-4 flex flex-wrap gap-2">
+                    <div className="pointer-events-none absolute top-3 left-3 right-14 z-[1] flex max-w-[calc(100%-3.5rem)] flex-wrap gap-1.5 sm:top-4 sm:left-4 sm:right-20 sm:gap-2">
                       {property.featured && (
                         <span className="bg-[#FAF9F6] text-[#353A3D] px-3 py-2 text-[10px] uppercase tracking-wider">
                           Featured
@@ -729,7 +748,7 @@ export default function PropertiesPage() {
                     </div>
 
                     {property.images.length > 1 && (
-                      <div className="absolute inset-x-3 bottom-3 flex items-center justify-between">
+                      <div className="absolute inset-x-3 bottom-3 z-10 flex items-center justify-between">
                         <button
                           type="button"
                           aria-label="Previous photo"
@@ -741,7 +760,7 @@ export default function PropertiesPage() {
                                 property.images.length,
                             }))
                           }
-                          className="flex h-7 w-7 items-center justify-center bg-black/60 text-xs text-white hover:bg-black/80"
+                          className="flex h-9 w-9 touch-manipulation items-center justify-center bg-black/60 text-sm text-white hover:bg-black/80 sm:h-7 sm:w-7 sm:text-xs"
                         >
                           ‹
                         </button>
@@ -755,7 +774,7 @@ export default function PropertiesPage() {
                                 ((prev[property.id] ?? 0) + 1) % property.images.length,
                             }))
                           }
-                          className="flex h-7 w-7 items-center justify-center bg-black/60 text-xs text-white hover:bg-black/80"
+                          className="flex h-9 w-9 touch-manipulation items-center justify-center bg-black/60 text-sm text-white hover:bg-black/80 sm:h-7 sm:w-7 sm:text-xs"
                         >
                           ›
                         </button>
@@ -771,16 +790,18 @@ export default function PropertiesPage() {
                           : "Add to favorites"
                       }
                       aria-pressed={favoriteIds.has(property.id)}
-                      className={`absolute top-4 right-4 flex items-center gap-2 px-4 py-2.5 text-xs font-medium uppercase tracking-[0.16em] shadow-lg transition-colors ${
+                      className={`absolute top-3 right-3 z-10 flex min-h-11 min-w-11 touch-manipulation items-center justify-center gap-2 rounded-full px-3 py-2 text-xs font-medium uppercase tracking-[0.16em] shadow-lg transition-colors sm:top-4 sm:right-4 sm:min-h-0 sm:min-w-0 sm:rounded-none sm:px-4 sm:py-2.5 ${
                         favoriteIds.has(property.id)
                           ? "bg-[#A58D70] text-white"
-                          : "bg-white text-[#353A3D] ring-1 ring-[#A58D70] hover:bg-[#A58D70] hover:text-white"
+                          : "bg-white text-[#353A3D] ring-1 ring-[#A58D70] hover:bg-[#A58D70] hover:text-white active:bg-[#A58D70] active:text-white"
                       }`}
                     >
-                      <span aria-hidden="true" className="text-base leading-none">
+                      <span aria-hidden="true" className="text-lg leading-none sm:text-base">
                         {favoriteIds.has(property.id) ? "♥" : "♡"}
                       </span>
-                      {favoriteIds.has(property.id) ? "Favorited" : "Favorite"}
+                      <span className="hidden sm:inline">
+                        {favoriteIds.has(property.id) ? "Favorited" : "Favorite"}
+                      </span>
                     </button>
 
                   </div>
@@ -828,14 +849,14 @@ export default function PropertiesPage() {
 
                     </div>
 
-                    <div className="flex justify-between items-end gap-3 mt-5">
+                    <div className="mt-5 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between sm:gap-3">
 
-                      <div>
+                      <div className="min-w-0">
                         <p className="text-[10px] uppercase tracking-wider text-[#999] mb-2">
                           {property.status === "For Rent" ? "Rent" : "Asking Price"}
                         </p>
 
-                        <p className="font-serif text-xl">
+                        <p className="font-serif text-xl break-words">
                           {formatPrice(property)}
                           {property.billingCycle && (
                             <span className="ml-1 font-sans text-xs text-[#858581]">
@@ -847,25 +868,35 @@ export default function PropertiesPage() {
 
                       <Link
                         href={`/Properties/${property.id}`}
-                        className="text-xs text-[#A58D70] border-b border-[#A58D70] pb-1 hover:text-[#353A3D]"
+                        className="shrink-0 self-start text-xs text-[#A58D70] border-b border-[#A58D70] pb-1 hover:text-[#353A3D] sm:self-auto"
                       >
                         View Details ↗
                       </Link>
 
                     </div>
 
-                    <button
-                      onClick={() => toggleComparison(property.id)}
-                      className={`w-full mt-6 border py-3 text-xs transition-colors ${
-                        comparison.includes(property.id)
-                          ? "bg-[#353A3D] text-white border-[#353A3D]"
-                          : "border-[#E7E6E2] hover:border-[#A58D70]"
-                      }`}
-                    >
-                      {comparison.includes(property.id)
-                        ? "✓ Added to Compare"
-                        : "+ Add to Compare"}
-                    </button>
+                    <div className="mt-5 grid grid-cols-1 gap-2 sm:mt-6">
+                      <button
+                        type="button"
+                        onClick={() => toggleComparison(property.id)}
+                        className={`min-h-11 w-full touch-manipulation border px-3 py-3 text-xs transition-colors sm:min-h-0 ${
+                          comparison.includes(property.id)
+                            ? "bg-[#353A3D] text-white border-[#353A3D]"
+                            : "border-[#E7E6E2] hover:border-[#A58D70] active:border-[#A58D70]"
+                        }`}
+                      >
+                        <span className="sm:hidden">
+                          {comparison.includes(property.id)
+                            ? "✓ In compare list"
+                            : "+ Compare"}
+                        </span>
+                        <span className="hidden sm:inline">
+                          {comparison.includes(property.id)
+                            ? "✓ Added to Compare"
+                            : "+ Add to Compare"}
+                        </span>
+                      </button>
+                    </div>
 
                   </div>
                 </article>
@@ -924,32 +955,32 @@ export default function PropertiesPage() {
 
       {/* COMPARISON BAR */}
       {comparison.length > 0 && (
-        <div className="fixed bottom-0 left-0 right-0 z-40 bg-[#353A3D] text-white p-5 shadow-2xl">
-          <div className="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-4">
+        <div className="fixed bottom-0 left-0 right-0 z-40 border-t border-white/10 bg-[#353A3D] text-white shadow-2xl pb-[max(1rem,env(safe-area-inset-bottom))]">
+          <div className="mx-auto flex max-w-7xl flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
 
-            <div>
-              <p className="font-serif text-xl">
+            <div className="text-center sm:text-left">
+              <p className="font-serif text-lg sm:text-xl">
                 Compare Properties
               </p>
-              <p className="text-xs text-white/60 mt-1">
+              <p className="mt-1 text-xs text-white/60">
                 {comparison.length} of 3 properties selected
               </p>
             </div>
 
-            <div className="flex items-center gap-4">
-              <button
-                onClick={() => setComparison([])}
-                className="text-xs text-white/70 underline"
-              >
-                Clear
-              </button>
-
+            <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:items-center">
               <Link
                 href={`/compare?ids=${comparison.join(",")}`}
-                className="bg-[#C0A98A] text-[#353A3D] px-7 py-3 text-sm hover:bg-white transition-colors"
+                className="flex min-h-11 w-full items-center justify-center touch-manipulation bg-[#C0A98A] px-7 py-3 text-center text-sm text-[#353A3D] transition-colors hover:bg-white sm:min-h-0 sm:w-auto"
               >
                 Compare Now ↗
               </Link>
+              <button
+                type="button"
+                onClick={() => setComparison([])}
+                className="min-h-11 w-full touch-manipulation border border-white/25 px-4 py-3 text-xs text-white/90 sm:min-h-0 sm:w-auto sm:border-0 sm:px-2 sm:py-0 sm:underline"
+              >
+                Clear selection
+              </button>
             </div>
 
           </div>

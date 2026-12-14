@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import PageBackLink from "@/components/PageBackLink";
 
 export const metadata: Metadata = {
   title: "Privacy Policy | JIDO",
@@ -62,12 +63,11 @@ export default function PrivacyPage() {
           <Link href="/" className="shrink-0">
             <img src="/images/jido-nav.png" alt="JIDO" className="h-10 w-auto" />
           </Link>
-          <Link
+          <PageBackLink
             href="/Auth/register"
-            className="text-xs font-semibold uppercase tracking-[0.16em] text-[#E7D3B0]"
-          >
-            Back to sign up
-          </Link>
+            label="Back to sign up"
+            className="text-[#E7D3B0] hover:text-white"
+          />
         </div>
       </header>
 
