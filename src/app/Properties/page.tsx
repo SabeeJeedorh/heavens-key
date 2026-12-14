@@ -1,8 +1,9 @@
 
 "use client";
 
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import Link from "next/link";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ApiError } from "@/lib/api/client";
 import {
   fetchLanding,
@@ -108,14 +109,22 @@ const KNOWN_TYPES: Array<{ slug: string; label: string }> = [
   { slug: "land", label: "Land" },
 ];
 
-export default function PropertiesPage() {
+function normalizeTypeFilter(value: string | null | undefined): string {
+  const trimmed = value?.trim();
+  if (!trimmed) return "All";
+  return trimmed;
+}
+
+function PropertiesPageContent() {
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const typeFromUrl = searchParams.get("type");
+
   const [currency, setCurrency] = useState<Currency>("NGN");
   const [searchInput, setSearchInput] = useState("");
   const [search, setSearch] = useState("");
-  const [category, setCategory] = useState(() => {
-    if (typeof window === "undefined") return "All";
-    return new URLSearchParams(window.location.search).get("type") || "All";
-  });
+  const [category, setCategory] = useState("All");
   const [status, setStatus] = useState("All");
   const [city, setCity] = useState("All Locations");
   const [sort, setSort] = useState("featured");
@@ -135,6 +144,41 @@ export default function PropertiesPage() {
   const [favoritesReady, setFavoritesReady] = useState(false);
   const [comparison, setComparison] = useState<string[]>([]);
   const [activePhotoIndex, setActivePhotoIndex] = useState<Record<string, number>>({});
+
+  const replaceTypeInUrl = useCallback(
+    (slug: string) => {
+      const params = new URLSearchParams(searchParams.toString());
+      if (slug === "All") params.delete("type");
+      else params.set("type", slug);
+      const query = params.toString();
+      router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
+    },
+    [pathname, router, searchParams]
+  );
+
+  useEffect(() => {
+    const nextCategory = normalizeTypeFilter(typeFromUrl);
+    setCategory((current) => (current === nextCategory ? current : nextCategory));
+    setPage(1);
+  }, [typeFromUrl]);
+
+  useEffect(() => {
+    if (!typeFromUrl?.trim()) return;
+    const target = document.getElementById("property-results");
+    if (!target) return;
+    target.scrollIntoView({
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "auto"
+        : "smooth",
+      block: "start",
+    });
+  }, [typeFromUrl]);
+
+  const setCategoryFilter = (value: string) => {
+    setCategory(value);
+    setPage(1);
+    replaceTypeInUrl(value);
+  };
 
   useEffect(() => {
     const controller = new AbortController();
@@ -324,7 +368,7 @@ export default function PropertiesPage() {
   const clearFilters = () => {
     setSearchInput("");
     setSearch("");
-    setCategory("All");
+    setCategoryFilter("All");
     setStatus("All");
     setCity("All Locations");
     setMinPrice("");
@@ -559,11 +603,12 @@ export default function PropertiesPage() {
                 </label>
 
                 <select
-                  value={category}
-                  onChange={(e) => {
-                    setCategory(e.target.value);
-                    setPage(1);
-                  }}
+                  value={
+                    category === "All" || propertyTypes.some((item) => item.slug === category)
+                      ? category
+                      : "All"
+                  }
+                  onChange={(e) => setCategoryFilter(e.target.value)}
                   className="w-full bg-[#FAF9F6] border border-[#E7E6E2] px-4 py-3 text-sm outline-none"
                 >
                   <option value="All">All Properties</option>
@@ -988,5 +1033,33 @@ export default function PropertiesPage() {
       )}
 
     </main>
+  );
+}
+
+function PropertiesPageFallback() {
+  return (
+    <main className="min-h-screen bg-[#FAF9F6] text-[#353A3D]">
+      <div className="border-b border-[#E7E6E2] bg-white px-6 py-5 md:px-12 lg:px-20">
+        <div className="mx-auto max-w-7xl">
+          <PageBackLink href="/" label="Back to Home" />
+        </div>
+      </div>
+      <div className="mx-auto max-w-7xl px-6 py-24 md:px-12 lg:px-20">
+        <div className="h-8 w-48 animate-pulse bg-[#E7E6E2]" />
+        <div className="mt-8 grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
+          {[0, 1, 2].map((item) => (
+            <div key={item} className="h-96 animate-pulse bg-[#E7E6E2]" />
+          ))}
+        </div>
+      </div>
+    </main>
+  );
+}
+
+export default function PropertiesPage() {
+  return (
+    <Suspense fallback={<PropertiesPageFallback />}>
+      <PropertiesPageContent />
+    </Suspense>
   );
 }
