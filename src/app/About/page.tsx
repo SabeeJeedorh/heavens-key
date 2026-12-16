@@ -88,7 +88,7 @@ const values = [
                 </p>
   
                 <a
-                  href="/properties"
+                  href="/Properties"
                   className="inline-flex mt-9 items-center gap-4 bg-[#353A3D] text-white px-8 py-4 text-sm tracking-wide hover:bg-[#A58D70] transition-colors duration-300"
                 >
                   Explore Properties
@@ -328,7 +328,7 @@ const values = [
           </p>
   
           <a
-            href="/properties"
+            href="/Properties"
             className="inline-flex mt-9 px-9 py-4 bg-[#353A3D] text-white text-sm hover:bg-[#A58D70] transition-colors duration-300"
           >
             Find Your Property <span className="ml-4">↗</span>

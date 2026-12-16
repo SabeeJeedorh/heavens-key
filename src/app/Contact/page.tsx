@@ -375,7 +375,7 @@ const contactOptions = [
           </p>
   
           <a
-            href="/properties"
+            href="/Properties"
             className="inline-flex mt-9 bg-[#353A3D] text-white px-9 py-4 text-sm hover:bg-[#A58D70] transition-colors"
           >
             Browse Properties <span className="ml-4">↗</span>

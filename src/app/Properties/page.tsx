@@ -9,87 +9,15 @@ import {
   fetchLanding,
   fetchListings,
   formatKobo,
-  formatListingLocation,
   NGN_PER_USD,
-  resolveListingCover,
-  resolveListingGallery,
-  resolveListingVideoUrl,
 } from "@/lib/api/listings";
-import type { Listing, ListingFilters } from "@/lib/api/types";
+import type { ListingFilters } from "@/lib/api/types";
 import PageBackLink from "@/components/PageBackLink";
+import ViewFavouritesLink from "@/components/ViewFavouritesLink";
+import { usePropertyFavorites } from "@/hooks/usePropertyFavorites";
+import { listingToProperty, type Property } from "@/lib/property-mapper";
 
 type Currency = "NGN" | "USD";
-type PropertyStatus = "For Sale" | "For Rent";
-
-type Property = {
-  id: string;
-  title: string;
-  description: string | null;
-  location: string;
-  city: string;
-  lga: string | null;
-  state: string | null;
-  type: string;
-  typeSlug: string;
-  status: PropertyStatus;
-  availabilityLabel: string;
-  isAvailable: boolean;
-  bedrooms: number;
-  bathrooms: number;
-  area: number;
-  unitsCount: number;
-  photoCount: number;
-  hasVideo: boolean;
-  serviceCharge: number | null;
-  priceNGN: number;
-  priceUSD: number;
-  priceFormatted: string;
-  priceIsFrom: boolean;
-  billingCycle: string | null;
-  image: string | null;
-  images: string[];
-  featured: boolean;
-};
-
-type SavedFavorite = {
-  id: string;
-  addedAt: number;
-};
-
-function toProperty(listing: Listing): Property {
-  const priceNGN = Math.round(listing.price / 100);
-  const cover = resolveListingCover(listing);
-  const images = resolveListingGallery(listing);
-  return {
-    id: listing.slug,
-    title: listing.title,
-    description: listing.description,
-    location: formatListingLocation(listing),
-    city: listing.city ?? "",
-    lga: listing.lga,
-    state: listing.state,
-    type: listing.property_type_label || listing.property_type,
-    typeSlug: listing.property_type,
-    status: listing.listing_type === "rent" ? "For Rent" : "For Sale",
-    availabilityLabel: listing.status_label,
-    isAvailable: listing.status === "available",
-    bedrooms: listing.bedrooms ?? 0,
-    bathrooms: listing.bathrooms ?? 0,
-    area: listing.size_sqm ?? 0,
-    unitsCount: listing.units_count ?? 0,
-    photoCount: images.length,
-    hasVideo: Boolean(resolveListingVideoUrl(listing) || listing.video?.embed_url),
-    serviceCharge: listing.fees?.service_charge ?? null,
-    priceNGN,
-    priceUSD: Math.round(priceNGN / NGN_PER_USD),
-    priceFormatted: listing.price_formatted,
-    priceIsFrom: listing.price_is_from,
-    billingCycle: listing.billing_cycle,
-    image: cover,
-    images,
-    featured: listing.is_featured,
-  };
-}
 
 const SORT_MAP: Record<string, ListingFilters["sort"]> = {
   featured: "newest", // API puts featured listings first
@@ -133,7 +61,7 @@ function PropertiesPageContent() {
   const [page, setPage] = useState(1);
   const [totalCount, setTotalCount] = useState(0);
   const [lastPage, setLastPage] = useState(1);
-  const [favorites, setFavorites] = useState<SavedFavorite[]>([]);
+  const { favoriteIds, toggleFavorite } = usePropertyFavorites();
   const [properties, setProperties] = useState<Property[]>([]);
   const [known, setKnown] = useState<Record<string, Property>>({});
   const [cities, setCities] = useState<string[]>([]);
@@ -141,7 +69,6 @@ function PropertiesPageContent() {
   const [loadedKey, setLoadedKey] = useState("");
   const [failure, setFailure] = useState<{ key: string; message: string } | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
-  const [favoritesReady, setFavoritesReady] = useState(false);
   const [comparison, setComparison] = useState<string[]>([]);
   const [activePhotoIndex, setActivePhotoIndex] = useState<Record<string, number>>({});
 
@@ -242,7 +169,7 @@ function PropertiesPageContent() {
     const controller = new AbortController();
     fetchListings(filters, controller.signal)
       .then((res) => {
-        const mapped = res.data.map(toProperty);
+        const mapped = res.data.map(listingToProperty);
         setProperties(mapped);
         setTotalCount(res.meta.total);
         setLastPage(res.meta.last_page);
@@ -278,66 +205,6 @@ function PropertiesPageContent() {
 
     return () => controller.abort();
   }, [filters, queryKey]);
-
-  const recentFavorites = useMemo(() => {
-    return [...favorites]
-      .sort((a, b) => b.addedAt - a.addedAt)
-      .map((favorite) =>
-        known[favorite.id]
-      )
-      .filter((property): property is Property => Boolean(property));
-  }, [favorites, known]);
-
-  const favoriteIds = useMemo(
-    () => new Set(favorites.map((favorite) => favorite.id)),
-    [favorites]
-  );
-
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem("jido-favorites");
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed)) {
-          const restored = parsed.flatMap((item) => {
-            if (typeof item === "string") {
-              return [{ id: item, addedAt: 0 }];
-            }
-            if (
-              item &&
-              typeof item === "object" &&
-              typeof item.id === "string"
-            ) {
-              return [
-                {
-                  id: item.id,
-                  addedAt: typeof item.addedAt === "number" ? item.addedAt : 0,
-                },
-              ];
-            }
-            return [];
-          });
-          setFavorites(restored);
-        }
-      }
-    } catch {
-      // Keep an empty list when saved favorites cannot be read.
-    }
-    setFavoritesReady(true);
-  }, []);
-
-  useEffect(() => {
-    if (!favoritesReady) return;
-    localStorage.setItem("jido-favorites", JSON.stringify(favorites));
-  }, [favorites, favoritesReady]);
-
-  const toggleFavorite = (id: string) => {
-    setFavorites((current) =>
-      current.some((favorite) => favorite.id === id)
-        ? current.filter((favorite) => favorite.id !== id)
-        : [{ id, addedAt: Date.now() }, ...current]
-    );
-  };
 
   const runSearch = (event: FormEvent) => {
     event.preventDefault();
@@ -385,8 +252,9 @@ function PropertiesPageContent() {
     >
 
       <div className="border-b border-[#E7E6E2] bg-white px-6 py-5 md:px-12 lg:px-20">
-        <div className="mx-auto max-w-7xl">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4">
           <PageBackLink href="/" label="Back to Home" />
+          <ViewFavouritesLink />
         </div>
       </div>
 
@@ -415,83 +283,7 @@ function PropertiesPageContent() {
               </p>
             </div>
 
-            <a
-              href="#recent-favorites"
-              className="inline-flex w-full items-center justify-center gap-3 border border-[#A58D70] bg-white px-5 py-3.5 text-sm text-[#353A3D] touch-manipulation sm:w-auto sm:justify-start"
-            >
-              <span className="text-lg leading-none text-[#A58D70]">♥</span>
-              {recentFavorites.length === 0
-                ? "No favorites yet"
-                : `${recentFavorites.length} favorite${
-                    recentFavorites.length === 1 ? "" : "s"
-                  } saved`}
-            </a>
-
           </div>
-        </div>
-      </section>
-
-      <section id="recent-favorites" className="scroll-mt-8 px-6 pb-14 md:px-12 lg:px-20">
-        <div className="mx-auto max-w-7xl border border-[#E7D3B0] bg-white p-5 md:p-7">
-          <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <p className="mb-3 text-xs uppercase tracking-[0.25em] text-[#A58D70]">
-                Your favorites
-              </p>
-              <h2 className="font-serif text-3xl md:text-4xl">
-                Recently added favorites
-              </h2>
-            </div>
-            <p className="text-sm text-[#858581]">
-              {recentFavorites.length === 0
-                ? "Save a property and it appears here."
-                : "Newest saves are shown first."}
-            </p>
-          </div>
-
-          {recentFavorites.length > 0 ? (
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {recentFavorites.map((property, index) => (
-                <article
-                  key={property.id}
-                  className="flex min-w-0 gap-3 border border-[#A58D70]/40 bg-[#FAF9F6] p-3 sm:gap-4"
-                >
-                  {property.image ? (
-                    <img
-                      src={property.image}
-                      alt=""
-                      className="h-24 w-24 shrink-0 object-cover"
-                    />
-                  ) : (
-                    <div className="flex h-24 w-24 shrink-0 items-center justify-center bg-[#EAE8E2] text-[10px] uppercase tracking-wider text-[#858581]">
-                      No image
-                    </div>
-                  )}
-                  <div className="min-w-0 flex-1">
-                    <p className="text-[10px] uppercase tracking-[0.18em] text-[#A58D70]">
-                      {index === 0 ? "Just added" : "Favorite"} · {property.type}
-                    </p>
-                    <h3 className="mt-2 line-clamp-2 font-serif text-lg leading-snug sm:truncate sm:line-clamp-none">
-                      {property.title}
-                    </h3>
-                    <p className="mt-1 truncate text-xs text-[#858581]">
-                      {property.location}
-                    </p>
-                    <p className="mt-3 font-serif text-base">
-                      {formatPrice(property)}
-                    </p>
-                  </div>
-                </article>
-              ))}
-            </div>
-          ) : (
-            <div className="border border-dashed border-[#E7D3B0] px-6 py-10 text-center">
-              <p className="font-serif text-2xl">Your list is empty.</p>
-              <p className="mt-3 text-sm text-[#858581]">
-                Use the Favorite button on any property below.
-              </p>
-            </div>
-          )}
         </div>
       </section>
 
@@ -1040,8 +832,9 @@ function PropertiesPageFallback() {
   return (
     <main className="min-h-screen bg-[#FAF9F6] text-[#353A3D]">
       <div className="border-b border-[#E7E6E2] bg-white px-6 py-5 md:px-12 lg:px-20">
-        <div className="mx-auto max-w-7xl">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4">
           <PageBackLink href="/" label="Back to Home" />
+          <ViewFavouritesLink />
         </div>
       </div>
       <div className="mx-auto max-w-7xl px-6 py-24 md:px-12 lg:px-20">

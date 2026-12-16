@@ -16,6 +16,7 @@ import { applyForRental, placeOrder } from "@/lib/api/portal";
 import type { Listing } from "@/lib/api/types";
 import { openClientPortal, readSession } from "@/lib/account";
 import PageBackLink from "@/components/PageBackLink";
+import ViewFavouritesLink from "@/components/ViewFavouritesLink";
 
 export default function PropertyDetailClient({ slug }: { slug: string }) {
   const [listing, setListing] = useState<Listing | null>(null);
@@ -190,6 +191,8 @@ export default function PropertyDetailClient({ slug }: { slug: string }) {
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4">
           <PageBackLink href="/Properties" label="Back to Properties" />
 
+          <div className="flex flex-wrap items-center gap-4 sm:gap-5">
+            <ViewFavouritesLink />
           <div className="flex items-center gap-2 border border-[#E7E6E2] bg-[#FAF9F6] p-1">
             {(["NGN", "USD"] as const).map((item) => (
               <button
@@ -205,6 +208,7 @@ export default function PropertyDetailClient({ slug }: { slug: string }) {
                 {item === "NGN" ? "₦ NGN" : "$ USD"}
               </button>
             ))}
+          </div>
           </div>
         </div>
       </div>

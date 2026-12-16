@@ -3,17 +3,61 @@ import type { LandingData, Listing, ListingFilters, Paginated } from "./types";
 
 export const NGN_PER_USD = Number(process.env.NEXT_PUBLIC_NGN_PER_USD) || 1500;
 
-export function fetchListings(filters: ListingFilters = {}, signal?: AbortSignal) {
-  return api<Paginated<Listing>>("/listings", {
+const EMPTY_PAGINATED: Paginated<Listing> = {
+  data: [],
+  links: { first: null, last: null, prev: null, next: null },
+  meta: { current_page: 1, last_page: 1, per_page: 15, total: 0 },
+};
+
+export function parsePaginatedListings(payload: unknown): Paginated<Listing> {
+  if (!payload || typeof payload !== "object") return EMPTY_PAGINATED;
+  const body = payload as Record<string, unknown>;
+  const nested =
+    body.data && typeof body.data === "object" && !Array.isArray(body.data)
+      ? (body.data as Record<string, unknown>)
+      : null;
+  const source = nested ?? body;
+  const data = Array.isArray(source.data) ? (source.data as Listing[]) : [];
+  const metaRaw = source.meta;
+  const meta =
+    metaRaw && typeof metaRaw === "object"
+      ? {
+          current_page: Number((metaRaw as Record<string, unknown>).current_page) || 1,
+          last_page: Number((metaRaw as Record<string, unknown>).last_page) || 1,
+          per_page:
+            Number((metaRaw as Record<string, unknown>).per_page) || data.length || 15,
+          total: Number((metaRaw as Record<string, unknown>).total ?? data.length),
+        }
+      : { ...EMPTY_PAGINATED.meta, total: data.length, per_page: data.length || 15 };
+  const linksRaw = source.links;
+  const links =
+    linksRaw && typeof linksRaw === "object"
+      ? (linksRaw as Paginated<Listing>["links"])
+      : EMPTY_PAGINATED.links;
+  return { data, links, meta };
+}
+
+export async function fetchListings(
+  filters: ListingFilters = {},
+  signal?: AbortSignal
+): Promise<Paginated<Listing>> {
+  const response = await api<unknown>("/listings", {
     query: filters as Record<string, string | number | boolean | string[]>,
     auth: false,
     signal,
   });
+  return parsePaginatedListings(response);
 }
 
-export async function fetchListing(slug: string, signal?: AbortSignal) {
-  const response = await api<{ data: Listing }>(`/listings/${encodeURIComponent(slug)}`, { signal });
-  return response.data;
+export async function fetchListing(slug: string, signal?: AbortSignal): Promise<Listing> {
+  const response = await api<{ data: Listing } | Listing>(
+    `/listings/${encodeURIComponent(slug)}`,
+    { auth: false, signal }
+  );
+  if (response && typeof response === "object" && "data" in response) {
+    return (response as { data: Listing }).data;
+  }
+  return response as Listing;
 }
 
 export function sendInquiry(

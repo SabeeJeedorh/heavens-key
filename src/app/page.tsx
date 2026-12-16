@@ -378,45 +378,49 @@ export default function Home() {
             <Link href="/Contact" className="nav-link">Contact</Link>
           </div>
 
-          <div className="flex items-center gap-2 lg:gap-3">
-            {firstName ? (
-              <p className="greet hidden shrink-0 whitespace-nowrap font-serif text-2xl font-extrabold leading-none tracking-tight text-white drop-shadow-[0_2px_10px_rgba(23,28,26,0.72)] md:block xl:text-4xl" aria-label={`Hey ${firstName}`}>
-                Hey {firstName}
-              </p>
-            ) : (
-              <Link
-                href="/Auth/login"
-                className="hidden shrink-0 whitespace-nowrap rounded-full border border-[#A58D70] bg-white px-4 py-2.5 text-xs font-semibold text-[#353A3D] shadow-[0_8px_20px_rgba(23,28,26,0.12)] transition duration-300 hover:bg-[#A58D70] hover:text-white md:inline-flex lg:px-5 lg:py-3"
-              >
-                Sign in
-              </Link>
-            )}
-
-            <Link
-              href="/Properties"
-              className="shrink-0 whitespace-nowrap rounded-full bg-[#353A3D] px-3.5 py-2.5 text-[11px] font-medium text-white transition duration-300 hover:bg-[#A58D70] sm:px-4 sm:py-2.5 sm:text-xs lg:px-5 lg:py-3"
-            >
-              <span className="@min-[860px]:hidden">Explore ↗</span>
-              <span className="hidden @min-[860px]:inline">Explore Properties ↗</span>
-            </Link>
-
-            {firstName && (
-              <>
+          <div className="flex items-center gap-3 sm:gap-4">
+            {account ? (
+              <div className="hidden items-center gap-4 md:flex lg:gap-5" role="group" aria-label="Account actions">
                 <button
                   type="button"
                   onClick={() => openClientPortal()}
-                  className="hidden shrink-0 whitespace-nowrap rounded-full border border-[#A58D70] bg-white px-4 py-2.5 text-xs font-semibold text-[#353A3D] shadow-[0_8px_20px_rgba(23,28,26,0.12)] transition duration-300 hover:bg-[#A58D70] hover:text-white md:inline-flex lg:px-5 lg:py-3"
+                  className="inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-full border border-[#A58D70] bg-white px-5 py-2.5 text-xs font-semibold tracking-wide text-[#353A3D] shadow-[0_8px_20px_rgba(23,28,26,0.12)] transition duration-300 hover:bg-[#A58D70] hover:text-white lg:px-6 lg:py-3"
                 >
-                  Portal
+                  Dashboard
                 </button>
+                <span className="h-6 w-px shrink-0 bg-white/35" aria-hidden="true" />
                 <button
                   type="button"
                   onClick={askSignOut}
-                  className="hidden shrink-0 whitespace-nowrap rounded-full border border-white/70 bg-white/10 px-4 py-2.5 text-xs font-semibold text-white backdrop-blur-sm transition duration-300 hover:bg-white hover:text-[#353A3D] md:inline-flex lg:px-5 lg:py-3"
+                  className="inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-full border border-white/60 bg-white/10 px-5 py-2.5 text-xs font-semibold tracking-wide text-white backdrop-blur-sm transition duration-300 hover:border-white hover:bg-white hover:text-[#353A3D] lg:px-6 lg:py-3"
                 >
                   Sign out
                 </button>
-              </>
+              </div>
+            ) : (
+              <div className="hidden items-center gap-3 md:flex lg:gap-4">
+                <Link
+                  href="/Auth/login"
+                  className="inline-flex shrink-0 whitespace-nowrap rounded-full border border-[#A58D70] bg-white px-5 py-2.5 text-xs font-semibold text-[#353A3D] shadow-[0_8px_20px_rgba(23,28,26,0.12)] transition duration-300 hover:bg-[#A58D70] hover:text-white lg:px-6 lg:py-3"
+                >
+                  Sign in
+                </Link>
+                <Link
+                  href="/Properties"
+                  className="inline-flex shrink-0 whitespace-nowrap rounded-full bg-[#353A3D] px-5 py-2.5 text-xs font-medium text-white transition duration-300 hover:bg-[#A58D70] lg:px-6 lg:py-3"
+                >
+                  Explore Properties ↗
+                </Link>
+              </div>
+            )}
+
+            {!account && (
+              <Link
+                href="/Properties"
+                className="inline-flex shrink-0 whitespace-nowrap rounded-full bg-[#353A3D] px-3.5 py-2.5 text-[11px] font-medium text-white transition duration-300 hover:bg-[#A58D70] md:hidden sm:px-4 sm:py-2.5 sm:text-xs"
+              >
+                Explore ↗
+              </Link>
             )}
 
             <button
@@ -443,16 +447,6 @@ export default function Home() {
           </div>
         </nav>
 
-        {firstName && (
-          <p
-            className="greet ml-auto mr-4 w-fit px-5 pb-1 font-serif text-base font-bold text-white drop-shadow-[0_1px_2px_rgba(23,28,26,0.55)] sm:mr-6 sm:px-6 md:hidden"
-            aria-label={`Hey ${firstName}`}
-          >
-            Hey {firstName}
-          </p>
-        )}
-        
-
         {menuOpen && (
           <div className="mobile-nav flex flex-col items-start px-6 py-5 md:hidden">
             {[
@@ -471,25 +465,25 @@ export default function Home() {
               </Link>
             ))}
             {account && (
-              <>
+              <div className="mt-4 flex w-full flex-col gap-3 border-t border-white/15 pt-4">
                 <button
                   type="button"
                   onClick={() => {
                     setMenuOpen(false);
                     openClientPortal();
                   }}
-                  className="nav-link text-left text-base"
+                  className="w-full rounded-full border border-[#E7D3B0]/50 bg-white/10 px-5 py-3 text-left text-sm font-semibold text-[#F7F1E6] transition hover:bg-white/20"
                 >
-                  Client Portal
+                  Dashboard
                 </button>
                 <button
                   type="button"
                   onClick={askSignOut}
-                  className="nav-link text-left text-base"
+                  className="w-full rounded-full border border-white/25 bg-transparent px-5 py-3 text-left text-sm font-medium text-white/85 transition hover:border-white/50 hover:text-white"
                 >
                   Sign out
                 </button>
-              </>
+              </div>
             )}
           </div>
         )}
@@ -985,7 +979,7 @@ export default function Home() {
               Explore
             </h4>
             <div className="flex flex-col gap-4 text-xs text-white/70">
-              <Link href="/properties" className="footer-link">Properties</Link>
+              <Link href="/Properties" className="footer-link">Properties</Link>
               <Link href="/buy" className="footer-link">Buy</Link>
               <Link href="/rent" className="footer-link">Rent</Link>
               <Link href="/land" className="footer-link">Land</Link>
@@ -999,7 +993,7 @@ export default function Home() {
             <div className="flex flex-col gap-4 text-xs text-white/70">
               <Link href="/About" className="footer-link">About JIDO</Link>
               <Link href="/Contact" className="footer-link">Contact</Link>
-              <Link href="/properties" className="footer-link">Find a Property</Link>
+              <Link href="/Properties" className="footer-link">Find a Property</Link>
             </div>
           </div>
 

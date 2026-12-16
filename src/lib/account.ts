@@ -122,11 +122,14 @@ export function backendOrigin() {
   return base.replace(/\/api\/v\d+\/?$/, "").replace(/\/+$/, "");
 }
 
-/**
- * Exchanges the Sanctum bearer token for a one-time signed handoff URL so the
- * user lands directly inside /client on the Laravel backend without logging in
- * again. Falls back to /client if the backend has not deployed web-handoff yet.
- */
+/** Client dashboard on the Laravel app (e.g. https://homenest.mdcoresims.com/client). */
+export function clientPortalUrl(): string {
+  const configured = process.env.NEXT_PUBLIC_CLIENT_PORTAL_URL?.trim();
+  if (configured) return configured.replace(/\/+$/, "");
+  return `${backendOrigin()}/client`;
+}
+
+/** Opens the HavenKey client dashboard in the same tab. */
 export function openClientPortal() {
-  window.location.assign(`${backendOrigin()}/client`);
+  window.location.assign(clientPortalUrl());
 }
